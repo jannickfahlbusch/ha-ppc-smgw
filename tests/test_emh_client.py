@@ -1,11 +1,11 @@
 """Tests for the EMH CASA client."""
 
+from decimal import Decimal
 import logging
 from unittest.mock import AsyncMock, MagicMock
 
 import httpx
 from obis_parser import OBIS
-import pytest
 
 from custom_components.ppc_smgw.gateways.emh.emhcasa.emh_client import EMHCasaClient
 
@@ -164,7 +164,7 @@ class TestGetReadings:
         c.meter_id = _METER_ID
         c.httpx_client.get = AsyncMock(return_value=_make_response(_ORIGIN_EXTENDED))
         readings = await c._get_readings()
-        assert readings[OBIS(1, 0, 1, 8, 0, 255)].value == pytest.approx(1234.5678)
+        assert readings[OBIS(1, 0, 1, 8, 0, 255)].value == Decimal("1234.5678")
 
     async def test_reactive_energy_converted_from_varh_to_kvarh(self):
         """value=100000, scaler=-1, unit=32 → 100000 * 0.1 / 1000 = 10.0 kvarh"""
@@ -183,7 +183,7 @@ class TestGetReadings:
         }
         c.httpx_client.get = AsyncMock(return_value=_make_response(fixture))
         readings = await c._get_readings()
-        assert readings[OBIS(1, 0, 3, 8, 0, 255)].value == pytest.approx(10.0)
+        assert readings[OBIS(1, 0, 3, 8, 0, 255)].value == Decimal("10.0")
 
     async def test_skips_invalid_logical_name(self):
         c = _make_client()

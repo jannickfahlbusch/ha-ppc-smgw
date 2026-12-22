@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
 import logging
 
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
@@ -190,7 +191,7 @@ class OBISSensor(SMGWEntity, SensorEntity):
             self._attr_name = spec.description.name
 
     @property
-    def native_value(self) -> str | float | None:
+    def native_value(self) -> str | float | Decimal | None:
         """Return the native value of the sensor."""
         data = self.coordinator.data
 

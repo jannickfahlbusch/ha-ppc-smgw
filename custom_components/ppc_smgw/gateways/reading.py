@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from decimal import Decimal
 import math
 import random
 
@@ -10,7 +11,7 @@ from obis_parser import OBIS
 
 @dataclass
 class Reading:
-    value: str | float
+    value: str | float | Decimal
     timestamp: datetime
     obis: OBIS
 
