@@ -1,4 +1,5 @@
 # Test dependencies for Home Assistant custom component tests
 pytest
 pytest-asyncio
-pytest-homeassistant-custom-component
+# [bluetooth] pins habluetooth/bluetooth-auto-recovery until home-assistant/core#199302 is released
+pytest-homeassistant[bluetooth]

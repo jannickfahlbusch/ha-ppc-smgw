@@ -11,7 +11,7 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.ppc_smgw.const import (
     CONF_METER_TYPE,
