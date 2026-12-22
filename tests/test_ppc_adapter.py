@@ -1,6 +1,7 @@
 """Tests for the PPC adapter's built-in vs library data paths."""
 
 from datetime import UTC, datetime
+from decimal import Decimal
 import logging
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -88,10 +89,12 @@ class TestPPCAdapterDataPath:
         assert result.firmware_version == "33918-34868"
         # Readings mapped to the integration's own Reading type, tz-aware.
         assert isinstance(result.readings[OBIS(1, 0, 1, 8, 0)], Reading)
-        assert result.readings[OBIS(1, 0, 1, 8, 0)].value == 724.9204
+        assert isinstance(result.readings[OBIS(1, 0, 1, 8, 0)].value, Decimal)
+        assert result.readings[OBIS(1, 0, 1, 8, 0)].value == Decimal("724.9204")
         assert result.readings[OBIS(1, 0, 1, 8, 0)].timestamp.tzinfo is not None
         assert result.readings[OBIS(1, 0, 1, 8, 0)].obis == OBIS(1, 0, 1, 8, 0)
-        assert result.readings[OBIS(1, 0, 2, 8, 0)].value == 3.0557
+        assert isinstance(result.readings[OBIS(1, 0, 2, 8, 0)].value, Decimal)
+        assert result.readings[OBIS(1, 0, 2, 8, 0)].value == Decimal("3.0557")
         assert result.readings[OBIS(1, 0, 2, 8, 0)].obis == OBIS(1, 0, 2, 8, 0)
         assert all(isinstance(k, OBIS) for k in result.readings)
         # last_update is the newest reading timestamp.
@@ -142,6 +145,24 @@ class TestConstructFirmwareVersion:
     )
     def test_joins_and_tolerates_missing_components(self, firmware, expected):
         assert PPC_SMGW._construct_firmware_version(firmware) == expected
+
+
+class TestCoerceReadingValue:
+    """_coerce_reading_value converts finite numeric strings to Decimal."""
+
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("724.9204", Decimal("724.9204")),
+            ("1LGZ0001", "1LGZ0001"),
+            ("NaN", "NaN"),
+            ("Infinity", "Infinity"),
+        ],
+    )
+    def test_coerces_finite_numeric_strings(self, raw, expected):
+        result = PPC_SMGW._coerce_reading_value(raw)
+        assert type(result) is type(expected)
+        assert result == expected
 
 
 class TestAsAware:

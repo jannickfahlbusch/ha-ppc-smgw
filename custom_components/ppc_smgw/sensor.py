@@ -191,7 +191,7 @@ class OBISSensor(SMGWEntity, SensorEntity):
             self._attr_name = spec.description.name
 
     @property
-    def native_value(self) -> str | float | Decimal | None:
+    def native_value(self) -> Decimal | str | None:
         """Return the native value of the sensor."""
         data = self.coordinator.data
 

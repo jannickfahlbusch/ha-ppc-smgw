@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import UTC, datetime
+from decimal import Decimal
 import json
 from pathlib import Path
 import re
@@ -40,7 +41,7 @@ def mock_coordinator():
     return coordinator
 
 
-def _reading(value: str | float, obis: str | OBIS) -> Reading:
+def _reading(value: Decimal | str, obis: str | OBIS) -> Reading:
     if isinstance(obis, str):
         obis = OBIS.parse(obis)
     return Reading(
@@ -439,7 +440,7 @@ class TestSensorPlatformSetup:
         """Canonical entity keys resolve values from delivered readings."""
         mock_coordinator = MagicMock()
         mock_coordinator.data = _information(
-            {"1-0:1.8.0": _reading(1234.5, "1-0:1.8.0")}
+            {"1-0:1.8.0": _reading(Decimal("1234.5"), "1-0:1.8.0")}
         )
         mock_coordinator.async_add_listener = MagicMock(return_value=MagicMock())
         mock_add_entities = MagicMock()
@@ -457,7 +458,8 @@ class TestSensorPlatformSetup:
         )
 
         assert obis_sensor.entity_description.key == "1-0:1.8.0"
-        assert obis_sensor.native_value == 1234.5
+        assert isinstance(obis_sensor.native_value, Decimal)
+        assert obis_sensor.native_value == Decimal("1234.5")
 
     async def test_existing_import_export_unique_ids_are_preserved(
         self, hass: HomeAssistant, ppc_config_data

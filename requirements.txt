@@ -3,4 +3,4 @@ homeassistant>=2026.9.0
 ruff>=0.15.21
 beautifulsoup4>=4.14.3
 obis-parser==0.1.0
-py-ppc-smgw==0.2.2
+py-ppc-smgw==0.3.0
