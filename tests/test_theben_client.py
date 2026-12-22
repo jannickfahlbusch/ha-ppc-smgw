@@ -1,11 +1,11 @@
 """Tests for the Theben Conexa client and MD5 DigestAuth."""
 
+from decimal import Decimal
 import logging
 from unittest.mock import AsyncMock, MagicMock
 
 import httpx
 from obis_parser import OBIS
-import pytest
 
 from custom_components.ppc_smgw.gateways.theben.conexa.conexa import (
     ThebenConexaClient,
@@ -228,9 +228,9 @@ class TestThebenConexaClient:
         obis_import = OBIS(1, 0, 1, 8, 0, 255)
         obis_export = OBIS(1, 0, 2, 8, 0, 255)
         assert obis_import in readings
-        assert readings[obis_import].value == pytest.approx(1234.5678)
+        assert readings[obis_import].value == Decimal("1234.5678")
         assert obis_export in readings
-        assert readings[obis_export].value == pytest.approx(8765.4321)
+        assert readings[obis_export].value == Decimal("8765.4321")
 
     async def test_get_readings_skips_invalid_obis(self):
         client = _make_client()
@@ -321,7 +321,7 @@ class TestThebenConexaClient:
         )
         for _ in range(2):
             result = await client._get_readings()
-            assert result[OBIS(1, 0, 1, 8, 0, 255)].value == pytest.approx(1337.42)
+            assert result[OBIS(1, 0, 1, 8, 0, 255)].value == Decimal("1337.42")
         assert client.httpx_client.post.call_count == 5
 
     async def test_get_readings_scales_power_voltage_and_reactive_registers(self):
@@ -400,10 +400,10 @@ class TestThebenConexaClient:
             ]
         )
         readings = await client._get_readings()
-        assert readings[OBIS(1, 0, 1, 8, 0, 255)].value == pytest.approx(1234.5678)
-        assert readings[OBIS(1, 0, 16, 7, 0, 255)].value == pytest.approx(450.0)
-        assert readings[OBIS(1, 0, 3, 8, 0, 255)].value == pytest.approx(10.0)
-        assert readings[OBIS(1, 0, 32, 7, 0, 255)].value == pytest.approx(230.1)
+        assert readings[OBIS(1, 0, 1, 8, 0, 255)].value == Decimal("1234.5678")
+        assert readings[OBIS(1, 0, 16, 7, 0, 255)].value == Decimal("450.0")
+        assert readings[OBIS(1, 0, 3, 8, 0, 255)].value == Decimal("10.0")
+        assert readings[OBIS(1, 0, 32, 7, 0, 255)].value == Decimal("230.1")
 
     async def test_get_readings_skips_empty_readings(self):
         client = _make_client()
@@ -445,7 +445,7 @@ class TestThebenConexaClient:
         )
         readings = await client._get_readings()
         assert len(readings) == 1
-        assert readings[OBIS(1, 0, 2, 8, 0, 255)].value == pytest.approx(1.0)
+        assert readings[OBIS(1, 0, 2, 8, 0, 255)].value == Decimal("1.0")
 
     async def test_get_scalers_retries_after_failure(self):
         client = _make_client()
@@ -487,7 +487,7 @@ class TestThebenConexaClient:
         )
         assert await client._get_readings() == {}
         result = await client._get_readings()
-        assert result[OBIS(1, 0, 1, 8, 0, 255)].value == pytest.approx(1.0)
+        assert result[OBIS(1, 0, 1, 8, 0, 255)].value == Decimal("1.0")
 
 
 # ---------------------------------------------------------------------------
