@@ -11,7 +11,7 @@ from obis_parser import OBIS
 
 @dataclass
 class Reading:
-    value: str | float | Decimal
+    value: Decimal | str
     timestamp: datetime
     obis: OBIS
 
@@ -24,28 +24,6 @@ class Information:
     firmware_version: str
     last_update: datetime
     readings: dict[OBIS, Reading]
-
-
-# FakeInformation contains a sample response from the API for development purposes
-FakeInformation: Information = Information(
-    name="TestName",
-    model="TestModel",
-    manufacturer="TestManufacturer",
-    firmware_version="1337-version",
-    last_update=datetime(2024, 12, 20, 16, 0, 1, tzinfo=UTC),
-    readings={
-        OBIS(1, 0, 1, 8, 0): Reading(
-            value="724.9204",
-            timestamp=datetime(2024, 12, 20, 16, 0, 1, tzinfo=UTC),
-            obis=OBIS(1, 0, 1, 8, 0),
-        ),
-        OBIS(1, 0, 2, 8, 0): Reading(
-            value="3.0557",
-            timestamp=datetime(2024, 12, 20, 16, 0, 1, tzinfo=UTC),
-            obis=OBIS(1, 0, 2, 8, 0),
-        ),
-    },
-)
 
 
 def build_fake_information() -> Information:
@@ -80,6 +58,9 @@ def build_fake_information() -> Information:
     e_q_export = round(1.234 + rnd.uniform(0.001, 0.003), 3)
     e_s = round(730.0 + rnd.uniform(0.01, 0.05), 1)
 
+    def _reading(value: float, obis: OBIS) -> Reading:
+        return Reading(value=Decimal(str(value)), timestamp=now, obis=obis)
+
     return Information(
         name="TestName",
         model="TestModel",
@@ -87,107 +68,39 @@ def build_fake_information() -> Information:
         firmware_version="1337-version",
         last_update=now,
         readings={
-            OBIS(1, 0, 1, 8, 0): Reading(
-                value=e_import, timestamp=now, obis=OBIS(1, 0, 1, 8, 0)
-            ),
-            OBIS(1, 0, 1, 8, 1): Reading(
-                value=e_t1, timestamp=now, obis=OBIS(1, 0, 1, 8, 1)
-            ),
-            OBIS(1, 0, 1, 8, 2): Reading(
-                value=e_t2, timestamp=now, obis=OBIS(1, 0, 1, 8, 2)
-            ),
-            OBIS(1, 0, 2, 8, 0): Reading(
-                value=e_export, timestamp=now, obis=OBIS(1, 0, 2, 8, 0)
-            ),
-            OBIS(1, 0, 3, 8, 0): Reading(
-                value=e_q_import, timestamp=now, obis=OBIS(1, 0, 3, 8, 0)
-            ),
-            OBIS(1, 0, 4, 8, 0): Reading(
-                value=e_q_export, timestamp=now, obis=OBIS(1, 0, 4, 8, 0)
-            ),
-            OBIS(1, 0, 9, 8, 0): Reading(
-                value=e_s, timestamp=now, obis=OBIS(1, 0, 9, 8, 0)
-            ),
-            OBIS(1, 0, 1, 7, 0): Reading(
-                value=p_tot, timestamp=now, obis=OBIS(1, 0, 1, 7, 0)
-            ),
-            OBIS(1, 0, 2, 7, 0): Reading(
-                value=0.0, timestamp=now, obis=OBIS(1, 0, 2, 7, 0)
-            ),
-            OBIS(1, 0, 3, 7, 0): Reading(
-                value=q_tot, timestamp=now, obis=OBIS(1, 0, 3, 7, 0)
-            ),
-            OBIS(1, 0, 4, 7, 0): Reading(
-                value=0.0, timestamp=now, obis=OBIS(1, 0, 4, 7, 0)
-            ),
-            OBIS(1, 0, 9, 7, 0): Reading(
-                value=s_tot, timestamp=now, obis=OBIS(1, 0, 9, 7, 0)
-            ),
-            OBIS(1, 0, 11, 7, 0): Reading(
-                value=i_tot, timestamp=now, obis=OBIS(1, 0, 11, 7, 0)
-            ),
-            OBIS(1, 0, 12, 7, 0): Reading(
-                value=v_avg, timestamp=now, obis=OBIS(1, 0, 12, 7, 0)
-            ),
-            OBIS(1, 0, 13, 7, 0): Reading(
-                value=pf, timestamp=now, obis=OBIS(1, 0, 13, 7, 0)
-            ),
-            OBIS(1, 0, 14, 7, 0): Reading(
-                value=freq, timestamp=now, obis=OBIS(1, 0, 14, 7, 0)
-            ),
-            OBIS(1, 0, 15, 7, 0): Reading(
-                value=p_tot, timestamp=now, obis=OBIS(1, 0, 15, 7, 0)
-            ),
-            OBIS(1, 0, 16, 7, 0): Reading(
-                value=p_tot, timestamp=now, obis=OBIS(1, 0, 16, 7, 0)
-            ),
-            OBIS(1, 0, 21, 7, 0): Reading(
-                value=p_l1, timestamp=now, obis=OBIS(1, 0, 21, 7, 0)
-            ),
-            OBIS(1, 0, 22, 7, 0): Reading(
-                value=0.0, timestamp=now, obis=OBIS(1, 0, 22, 7, 0)
-            ),
-            OBIS(1, 0, 31, 7, 0): Reading(
-                value=i_l1, timestamp=now, obis=OBIS(1, 0, 31, 7, 0)
-            ),
-            OBIS(1, 0, 32, 7, 0): Reading(
-                value=v_l1, timestamp=now, obis=OBIS(1, 0, 32, 7, 0)
-            ),
-            OBIS(1, 0, 36, 7, 0): Reading(
-                value=p_l1, timestamp=now, obis=OBIS(1, 0, 36, 7, 0)
-            ),
-            OBIS(1, 0, 41, 7, 0): Reading(
-                value=p_l2, timestamp=now, obis=OBIS(1, 0, 41, 7, 0)
-            ),
-            OBIS(1, 0, 42, 7, 0): Reading(
-                value=0.0, timestamp=now, obis=OBIS(1, 0, 42, 7, 0)
-            ),
-            OBIS(1, 0, 51, 7, 0): Reading(
-                value=i_l2, timestamp=now, obis=OBIS(1, 0, 51, 7, 0)
-            ),
-            OBIS(1, 0, 52, 7, 0): Reading(
-                value=v_l2, timestamp=now, obis=OBIS(1, 0, 52, 7, 0)
-            ),
-            OBIS(1, 0, 56, 7, 0): Reading(
-                value=p_l2, timestamp=now, obis=OBIS(1, 0, 56, 7, 0)
-            ),
-            OBIS(1, 0, 61, 7, 0): Reading(
-                value=p_l3, timestamp=now, obis=OBIS(1, 0, 61, 7, 0)
-            ),
-            OBIS(1, 0, 62, 7, 0): Reading(
-                value=0.0, timestamp=now, obis=OBIS(1, 0, 62, 7, 0)
-            ),
-            OBIS(1, 0, 71, 7, 0): Reading(
-                value=i_l3, timestamp=now, obis=OBIS(1, 0, 71, 7, 0)
-            ),
-            OBIS(1, 0, 72, 7, 0): Reading(
-                value=v_l3, timestamp=now, obis=OBIS(1, 0, 72, 7, 0)
-            ),
-            OBIS(1, 0, 76, 7, 0): Reading(
-                value=p_l3, timestamp=now, obis=OBIS(1, 0, 76, 7, 0)
-            ),
-            OBIS(1, 1, 1, 8, 0): Reading(
-                value=150.0, timestamp=now, obis=OBIS(1, 1, 1, 8, 0)
-            ),
+            OBIS(1, 0, 1, 8, 0): _reading(e_import, OBIS(1, 0, 1, 8, 0)),
+            OBIS(1, 0, 1, 8, 1): _reading(e_t1, OBIS(1, 0, 1, 8, 1)),
+            OBIS(1, 0, 1, 8, 2): _reading(e_t2, OBIS(1, 0, 1, 8, 2)),
+            OBIS(1, 0, 2, 8, 0): _reading(e_export, OBIS(1, 0, 2, 8, 0)),
+            OBIS(1, 0, 3, 8, 0): _reading(e_q_import, OBIS(1, 0, 3, 8, 0)),
+            OBIS(1, 0, 4, 8, 0): _reading(e_q_export, OBIS(1, 0, 4, 8, 0)),
+            OBIS(1, 0, 9, 8, 0): _reading(e_s, OBIS(1, 0, 9, 8, 0)),
+            OBIS(1, 0, 1, 7, 0): _reading(p_tot, OBIS(1, 0, 1, 7, 0)),
+            OBIS(1, 0, 2, 7, 0): _reading(0.0, OBIS(1, 0, 2, 7, 0)),
+            OBIS(1, 0, 3, 7, 0): _reading(q_tot, OBIS(1, 0, 3, 7, 0)),
+            OBIS(1, 0, 4, 7, 0): _reading(0.0, OBIS(1, 0, 4, 7, 0)),
+            OBIS(1, 0, 9, 7, 0): _reading(s_tot, OBIS(1, 0, 9, 7, 0)),
+            OBIS(1, 0, 11, 7, 0): _reading(i_tot, OBIS(1, 0, 11, 7, 0)),
+            OBIS(1, 0, 12, 7, 0): _reading(v_avg, OBIS(1, 0, 12, 7, 0)),
+            OBIS(1, 0, 13, 7, 0): _reading(pf, OBIS(1, 0, 13, 7, 0)),
+            OBIS(1, 0, 14, 7, 0): _reading(freq, OBIS(1, 0, 14, 7, 0)),
+            OBIS(1, 0, 15, 7, 0): _reading(p_tot, OBIS(1, 0, 15, 7, 0)),
+            OBIS(1, 0, 16, 7, 0): _reading(p_tot, OBIS(1, 0, 16, 7, 0)),
+            OBIS(1, 0, 21, 7, 0): _reading(p_l1, OBIS(1, 0, 21, 7, 0)),
+            OBIS(1, 0, 22, 7, 0): _reading(0.0, OBIS(1, 0, 22, 7, 0)),
+            OBIS(1, 0, 31, 7, 0): _reading(i_l1, OBIS(1, 0, 31, 7, 0)),
+            OBIS(1, 0, 32, 7, 0): _reading(v_l1, OBIS(1, 0, 32, 7, 0)),
+            OBIS(1, 0, 36, 7, 0): _reading(p_l1, OBIS(1, 0, 36, 7, 0)),
+            OBIS(1, 0, 41, 7, 0): _reading(p_l2, OBIS(1, 0, 41, 7, 0)),
+            OBIS(1, 0, 42, 7, 0): _reading(0.0, OBIS(1, 0, 42, 7, 0)),
+            OBIS(1, 0, 51, 7, 0): _reading(i_l2, OBIS(1, 0, 51, 7, 0)),
+            OBIS(1, 0, 52, 7, 0): _reading(v_l2, OBIS(1, 0, 52, 7, 0)),
+            OBIS(1, 0, 56, 7, 0): _reading(p_l2, OBIS(1, 0, 56, 7, 0)),
+            OBIS(1, 0, 61, 7, 0): _reading(p_l3, OBIS(1, 0, 61, 7, 0)),
+            OBIS(1, 0, 62, 7, 0): _reading(0.0, OBIS(1, 0, 62, 7, 0)),
+            OBIS(1, 0, 71, 7, 0): _reading(i_l3, OBIS(1, 0, 71, 7, 0)),
+            OBIS(1, 0, 72, 7, 0): _reading(v_l3, OBIS(1, 0, 72, 7, 0)),
+            OBIS(1, 0, 76, 7, 0): _reading(p_l3, OBIS(1, 0, 76, 7, 0)),
+            OBIS(1, 1, 1, 8, 0): _reading(150.0, OBIS(1, 1, 1, 8, 0)),
         },
     )

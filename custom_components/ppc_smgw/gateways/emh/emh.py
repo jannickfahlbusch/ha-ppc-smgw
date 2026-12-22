@@ -8,7 +8,10 @@ from custom_components.ppc_smgw.gateways.emh.emhcasa.emh_client import (
     EMHCasaClient,
 )
 from custom_components.ppc_smgw.gateways.gateway import Gateway
-from custom_components.ppc_smgw.gateways.reading import FakeInformation, Information
+from custom_components.ppc_smgw.gateways.reading import (
+    Information,
+    build_fake_information,
+)
 
 # Needed as the SMGW uses a self-signed certificate
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -47,7 +50,7 @@ class EMHGateway(Gateway):
             # It takes around 15 seconds for the GW to respond to all calls
             # We should emulate this here to avoid timing issues
             await asyncio.sleep(15)
-            self.data = FakeInformation
+            self.data = build_fake_information()
         else:
             self.data = await self.client.get_data()
 

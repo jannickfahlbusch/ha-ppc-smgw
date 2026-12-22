@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 import logging
 
 from homeassistant.util.dt import now
@@ -112,12 +113,13 @@ class PPC_SMGW(Gateway):
         return dt.replace(tzinfo=now().tzinfo) if dt.tzinfo is None else dt
 
     @staticmethod
-    def _coerce_reading_value(value: str | float) -> str | float:
-        """Return numeric gateway values as numbers when possible."""
+    def _coerce_reading_value(value: str) -> Decimal | str:
+        """Return numeric gateway values as Decimal when possible."""
         try:
-            return float(value)
-        except (TypeError, ValueError):
+            parsed = Decimal(value)
+        except (InvalidOperation, TypeError, ValueError):
             return value
+        return parsed if parsed.is_finite() else value
 
     @staticmethod
     def _construct_firmware_version(firmware_versions: list[FirmwareVersion]) -> str:
