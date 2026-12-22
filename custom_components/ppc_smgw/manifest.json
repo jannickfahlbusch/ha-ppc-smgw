@@ -12,7 +12,7 @@
   "requirements": [
     "beautifulsoup4>=4.13.3",
     "obis-parser==0.1.0",
-    "py-ppc-smgw==0.2.2"
+    "py-ppc-smgw==0.3.0"
   ],
   "version": "0.0.28"
 }
