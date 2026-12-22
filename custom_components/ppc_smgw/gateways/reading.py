@@ -26,28 +26,6 @@ class Information:
     readings: dict[OBIS, Reading]
 
 
-# FakeInformation contains a sample response from the API for development purposes
-FakeInformation: Information = Information(
-    name="TestName",
-    model="TestModel",
-    manufacturer="TestManufacturer",
-    firmware_version="1337-version",
-    last_update=datetime(2024, 12, 20, 16, 0, 1, tzinfo=UTC),
-    readings={
-        OBIS(1, 0, 1, 8, 0): Reading(
-            value="724.9204",
-            timestamp=datetime(2024, 12, 20, 16, 0, 1, tzinfo=UTC),
-            obis=OBIS(1, 0, 1, 8, 0),
-        ),
-        OBIS(1, 0, 2, 8, 0): Reading(
-            value="3.0557",
-            timestamp=datetime(2024, 12, 20, 16, 0, 1, tzinfo=UTC),
-            obis=OBIS(1, 0, 2, 8, 0),
-        ),
-    },
-)
-
-
 def build_fake_information() -> Information:
     now = datetime.now(UTC)
     rnd = random.SystemRandom()
