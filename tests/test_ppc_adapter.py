@@ -75,7 +75,7 @@ class TestPPCAdapterDataPath:
             FirmwareVersion(component="smgw-services", version="34868", checksum="y"),
         ]
         factory = _library_client_mock(
-            meters=[Meter(mid="mid", name="n")],
+            meters=[Meter(mid="mid", name="01005e318002.1lgz0067285558.sm")],
             readings=readings,
             firmware=firmware,
         )
@@ -87,6 +87,7 @@ class TestPPCAdapterDataPath:
         assert result.model == DEFAULT_MODEL
         assert result.manufacturer == MANUFACTURER
         assert result.firmware_version == "33918-34868"
+        assert result.meter_id == "1LGZ0067285558"
         # Readings mapped to the integration's own Reading type, tz-aware.
         assert isinstance(result.readings[OBIS(1, 0, 1, 8, 0)], Reading)
         assert isinstance(result.readings[OBIS(1, 0, 1, 8, 0)].value, Decimal)
@@ -113,6 +114,7 @@ class TestPPCAdapterDataPath:
         assert result.readings == {}
         assert result.last_update.tzinfo is not None
         assert result.firmware_version == "-"
+        assert result.meter_id is None
         factory.client.get_meter_reading.assert_not_awaited()
 
 
@@ -190,3 +192,19 @@ class TestPPCAdapterReboot:
             await adapter.reboot()
 
         factory.client.reboot.assert_awaited_once()
+
+
+class TestExtractMeterId:
+    """_extract_meter_id finds the DIN 43863-5 ID in the gateway's meter name."""
+
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("01005e318002.1lgz0067285558.sm", "1LGZ0067285558"),
+            ("1EMH0012345678", "1EMH0012345678"),
+            ("some other name", "some other name"),
+            ("", None),
+        ],
+    )
+    def test_extracts_or_falls_back(self, name, expected):
+        assert PPC_SMGW._extract_meter_id(name) == expected

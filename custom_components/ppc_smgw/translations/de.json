@@ -431,6 +431,9 @@
       "firmware_version": {
         "name": "Firmware-Version"
       },
+      "meter_id": {
+        "name": "Zählernummer"
+      },
       "phase_angle": {
         "name": "Phasenwinkel"
       },

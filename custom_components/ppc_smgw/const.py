@@ -56,6 +56,13 @@ FirmwareVersionSensorDescription = SensorEntityDescription(
     entity_registry_enabled_default=True,
 )
 
+MeterIdSensorDescription = SensorEntityDescription(
+    key="meter_id",
+    name="Meter ID",
+    icon="mdi:identifier",
+    entity_category=EntityCategory.DIAGNOSTIC,
+)
+
 RestartGatewayButtonDescription = ButtonEntityDescription(
     key="restart_gateway",
     name="Restart Gateway",
