@@ -17,6 +17,7 @@ from .const import (
     SENSOR_TYPES,
     FirmwareVersionSensorDescription,
     LastUpdatedSensorDescription,
+    MeterIdSensorDescription,
 )
 from .coordinator import ConfigEntry, SMGwDataUpdateCoordinator
 from .entity import SMGWEntity
@@ -88,6 +89,13 @@ async def async_setup_entry(
             entity_description=FirmwareVersionSensorDescription,
         )
     )
+    if getattr(entry.runtime_data.client, "provides_meter_id", False) is True:
+        entities.append(
+            MeterIdSensor(
+                coordinator=coordinator,
+                entity_description=MeterIdSensorDescription,
+            )
+        )
 
     async_add_entities(entities)
 
@@ -264,3 +272,27 @@ class FirmwareSensor(SMGWEntity, SensorEntity):
             self._cached_firmware_version = data.firmware_version
 
         return self._cached_firmware_version
+
+
+class MeterIdSensor(SMGWEntity, SensorEntity):
+    """Sensor for the ID of the meter that is read through the gateway."""
+
+    def __init__(
+        self,
+        coordinator: SMGwDataUpdateCoordinator,
+        entity_description: SensorEntityDescription,
+    ) -> None:
+        """Initialize the sensor class."""
+        super().__init__(coordinator, entity_description)
+        self._attr_unique_id = f"sensor.{self.get_entity_id_template()}"
+        self.entity_id = self._attr_unique_id
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the meter ID."""
+        data = self.coordinator.data
+
+        if not isinstance(data, Information):
+            return None
+
+        return data.meter_id

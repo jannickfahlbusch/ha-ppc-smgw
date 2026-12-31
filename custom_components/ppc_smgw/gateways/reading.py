@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 import math
@@ -24,6 +24,8 @@ class Information:
     firmware_version: str
     last_update: datetime
     readings: dict[OBIS, Reading]
+    # Personal data: keep it out of debug logs that print this object.
+    meter_id: str | None = field(default=None, repr=False)
 
 
 def build_fake_information() -> Information:
@@ -103,4 +105,5 @@ def build_fake_information() -> Information:
             OBIS(1, 0, 76, 7, 0): _reading(p_l3, OBIS(1, 0, 76, 7, 0)),
             OBIS(1, 1, 1, 8, 0): _reading(150.0, OBIS(1, 1, 1, 8, 0)),
         },
+        meter_id="1TST0012345678",
     )

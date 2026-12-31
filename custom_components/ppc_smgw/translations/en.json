@@ -431,6 +431,9 @@
       "firmware_version": {
         "name": "Firmware version"
       },
+      "meter_id": {
+        "name": "Meter ID"
+      },
       "phase_angle": {
         "name": "Phase angle"
       },

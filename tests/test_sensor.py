@@ -17,6 +17,7 @@ from custom_components.ppc_smgw.const import (
     SENSOR_TYPES,
     FirmwareVersionSensorDescription,
     LastUpdatedSensorDescription,
+    MeterIdSensorDescription,
 )
 from custom_components.ppc_smgw.coordinator import Data
 from custom_components.ppc_smgw.gateways.reading import Information, Reading
@@ -26,6 +27,7 @@ from custom_components.ppc_smgw.obis_ha import (
 from custom_components.ppc_smgw.sensor import (
     FirmwareSensor,
     LastUpdatedSensor,
+    MeterIdSensor,
     OBISSensor,
     async_setup_entry,
 )
@@ -741,3 +743,68 @@ class TestFirmwareSensor:
             result = sensor.native_value
 
         assert result == expected
+
+
+class TestMeterIdSensor:
+    """Test the MeterIdSensor class."""
+
+    @pytest.mark.parametrize("provides_meter_id", [True, False])
+    async def test_only_created_if_gateway_provides_it(
+        self, hass: HomeAssistant, ppc_config_data, provides_meter_id
+    ):
+        coordinator = MagicMock()
+        coordinator.data = _information({})
+        client = MagicMock()
+        client.dynamic_obis_discovery_enabled = True
+        client.provides_meter_id = provides_meter_id
+        add_entities = MagicMock()
+
+        await async_setup_entry(
+            hass,
+            _entry_with_runtime_data(ppc_config_data, coordinator, client),
+            add_entities,
+        )
+
+        created = [
+            e for e in add_entities.call_args[0][0] if isinstance(e, MeterIdSensor)
+        ]
+        assert len(created) == int(provides_meter_id)
+
+    def test_native_value(self, mock_coordinator, valid_information):
+        sensor = MeterIdSensor(
+            coordinator=mock_coordinator,
+            entity_description=MeterIdSensorDescription,
+        )
+        assert sensor.native_value is None
+
+        mock_coordinator.data = valid_information
+        assert sensor.native_value is None
+
+        mock_coordinator.data = replace(valid_information, meter_id="1LGZ0067285558")
+        assert sensor.native_value == "1LGZ0067285558"
+
+    def test_disabled_by_default(self, mock_coordinator):
+        """The meter ID is personal data, users must opt in to recording it."""
+        sensor = MeterIdSensor(
+            coordinator=mock_coordinator,
+            entity_description=MeterIdSensorDescription,
+        )
+        assert sensor.entity_registry_enabled_default is False
+
+    @pytest.mark.parametrize(
+        ("catalog", "expected"),
+        [
+            ("strings.json", "Meter ID"),
+            ("translations/en.json", "Meter ID"),
+            ("translations/de.json", "Zählernummer"),
+        ],
+    )
+    def test_translated_name(self, catalog, expected):
+        path = Path(sensor_module.__file__).parent / catalog
+        catalog_data = json.loads(path.read_text(encoding="utf-8"))
+        assert catalog_data["entity"]["sensor"]["meter_id"]["name"] == expected
+
+    def test_meter_id_is_not_part_of_repr(self, valid_information):
+        """The coordinator data is logged, the meter ID must not be."""
+        data = replace(valid_information, meter_id="1LGZ0067285558")
+        assert "1LGZ0067285558" not in repr(data)

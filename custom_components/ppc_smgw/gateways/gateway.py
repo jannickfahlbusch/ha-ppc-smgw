@@ -25,6 +25,7 @@ class Gateway(ABC):
         self.logger = logger
         self.debug = debug
         self.dynamic_obis_discovery_enabled = False
+        self.provides_meter_id = False
         self.data: Information | None = None
 
     async def check_connection(self) -> bool:

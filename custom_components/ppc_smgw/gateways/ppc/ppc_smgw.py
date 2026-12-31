@@ -4,6 +4,7 @@ import asyncio
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 import logging
+import re
 
 from homeassistant.util.dt import now
 import httpx
@@ -27,6 +28,12 @@ from custom_components.ppc_smgw.gateways.reading import (
 # Needed as the PPC SMGW uses a self-signed certificate
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+# Meter ID as defined by DIN 43863-5: medium, manufacturer (FLAG code), number.
+# The gateway wraps it, e.g. "01005e318002.1lgz0067285558.sm".
+_METER_ID_PATTERN = re.compile(
+    r"(?<![0-9a-z])[0-9a-f][a-z]{3}[0-9a-f]{2}[0-9]{8}(?![0-9a-z])", re.IGNORECASE
+)
+
 
 class PPC_SMGW(Gateway):
     def __init__(
@@ -41,6 +48,7 @@ class PPC_SMGW(Gateway):
         super().__init__(host, username, password, websession, logger, debug)
 
         self.dynamic_obis_discovery_enabled = True
+        self.provides_meter_id = True
 
     async def get_data(self) -> Information:
         self.logger.info("Fetching data from Gateway")
@@ -99,6 +107,7 @@ class PPC_SMGW(Gateway):
             firmware_version=firmware,
             last_update=last_ts or now(),
             readings=readings,
+            meter_id=self._extract_meter_id(meters[0].name) if meters else None,
         )
 
     @staticmethod
@@ -120,6 +129,16 @@ class PPC_SMGW(Gateway):
         except (InvalidOperation, TypeError, ValueError):
             return value
         return parsed if parsed.is_finite() else value
+
+    @staticmethod
+    def _extract_meter_id(meter_name: str) -> str | None:
+        """Return the meter ID contained in the gateway's meter name.
+
+        Falls back to the full name if it does not contain a known ID format.
+        """
+        if match := _METER_ID_PATTERN.search(meter_name):
+            return match.group().upper()
+        return meter_name or None
 
     @staticmethod
     def _construct_firmware_version(firmware_versions: list[FirmwareVersion]) -> str:

@@ -56,6 +56,15 @@ FirmwareVersionSensorDescription = SensorEntityDescription(
     entity_registry_enabled_default=True,
 )
 
+MeterIdSensorDescription = SensorEntityDescription(
+    key="meter_id",
+    name="Meter ID",
+    icon="mdi:identifier",
+    entity_category=EntityCategory.DIAGNOSTIC,
+    # Personal data that would be stored in the recorder history: opt-in only.
+    entity_registry_enabled_default=False,
+)
+
 RestartGatewayButtonDescription = ButtonEntityDescription(
     key="restart_gateway",
     name="Restart Gateway",
