@@ -61,6 +61,8 @@ MeterIdSensorDescription = SensorEntityDescription(
     name="Meter ID",
     icon="mdi:identifier",
     entity_category=EntityCategory.DIAGNOSTIC,
+    # Personal data that would be stored in the recorder history: opt-in only.
+    entity_registry_enabled_default=False,
 )
 
 RestartGatewayButtonDescription = ButtonEntityDescription(

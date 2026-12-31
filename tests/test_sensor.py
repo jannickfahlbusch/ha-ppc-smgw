@@ -679,7 +679,6 @@ class TestTranslations:
             ent = self._entity_block(self._TR / lang)
             assert ent["sensor"]["last_update"]["name"]
             assert ent["sensor"]["firmware_version"]["name"]
-            assert ent["sensor"]["meter_id"]["name"]
             assert ent["button"]["restart_gateway"]["name"]
 
     def test_all_catalog_slugs_and_variants_present(self):
@@ -783,6 +782,27 @@ class TestMeterIdSensor:
 
         mock_coordinator.data = replace(valid_information, meter_id="1LGZ0067285558")
         assert sensor.native_value == "1LGZ0067285558"
+
+    def test_disabled_by_default(self, mock_coordinator):
+        """The meter ID is personal data, users must opt in to recording it."""
+        sensor = MeterIdSensor(
+            coordinator=mock_coordinator,
+            entity_description=MeterIdSensorDescription,
+        )
+        assert sensor.entity_registry_enabled_default is False
+
+    @pytest.mark.parametrize(
+        ("catalog", "expected"),
+        [
+            ("strings.json", "Meter ID"),
+            ("translations/en.json", "Meter ID"),
+            ("translations/de.json", "Zählernummer"),
+        ],
+    )
+    def test_translated_name(self, catalog, expected):
+        path = Path(sensor_module.__file__).parent / catalog
+        catalog_data = json.loads(path.read_text(encoding="utf-8"))
+        assert catalog_data["entity"]["sensor"]["meter_id"]["name"] == expected
 
     def test_meter_id_is_not_part_of_repr(self, valid_information):
         """The coordinator data is logged, the meter ID must not be."""
